@@ -1,5 +1,7 @@
 import express from 'express';
 import cors from 'cors';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { config } from './config.js';
 import { initDb } from './db/database.js';
 import { seedDatabase } from './db/seed.js';
@@ -8,6 +10,8 @@ import airportsRouter from './routes/airports.js';
 import flightsRouter from './routes/flights.js';
 import historyRouter from './routes/history.js';
 import predictRouter from './routes/predict.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 async function main() {
   await initDb();
@@ -25,6 +29,11 @@ async function main() {
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok', dataSource: config.dataSource });
+  });
+
+  app.use(express.static(path.join(__dirname, '../../frontend/dist')));
+  app.get('*', (_req, res) => {
+    res.sendFile(path.join(__dirname, '../../frontend/dist/index.html'));
   });
 
   startScheduler();
