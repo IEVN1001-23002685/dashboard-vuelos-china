@@ -24,7 +24,7 @@ export class GoogleFlightsDataSource implements FlightDataSource {
     try {
       result = await getFlightsFromFilter(filter, {
         currency: 'MXN',
-        mode: 'local',
+        mode: 'common',
         data_source: 'html',
       });
     } catch (err: any) {
