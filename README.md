@@ -1,4 +1,4 @@
-# Dashboard Vuelos México → China
+# Dashboard de Vuelos desde México → China
 
 Dashboard interactivo para encontrar los vuelos más baratos de aeropuertos mexicanos a ciudades chinas, con análisis histórico de precios, predicciones y recomendaciones de compra.
 
