@@ -34,7 +34,7 @@ export class GoogleFlightsDataSource implements FlightDataSource {
       throw err;
     }
 
-    if (!result || !result.flights || result.flights.length === 0) {
+    if (!result || !('flights' in result) || !result.flights || result.flights.length === 0) {
       return this.emptyResult();
     }
 

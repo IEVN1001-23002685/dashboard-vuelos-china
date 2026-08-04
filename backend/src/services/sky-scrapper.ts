@@ -1,4 +1,5 @@
 import type { FlightDataSource, FlightSearchParams, FlightSearchResult } from './data-source.js';
+import type { Flight } from '../types.js';
 import { config } from '../config.js';
 
 export class SkyScrapperDataSource implements FlightDataSource {
