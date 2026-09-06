@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS price_snapshots (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   route_id INTEGER NOT NULL REFERENCES routes(id),
   price INTEGER NOT NULL,
-  currency TEXT DEFAULT 'USD',
+  currency TEXT DEFAULT 'MXN',
   flights_json TEXT,
   scraped_at TEXT DEFAULT (datetime('now'))
 );

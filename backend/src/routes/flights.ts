@@ -12,7 +12,7 @@ router.get('/explore', async (req, res) => {
       FROM routes r
       LEFT JOIN price_snapshots s ON s.id = (
         SELECT MAX(id) FROM price_snapshots
-        WHERE route_id = r.id AND price > 0 AND flights_json LIKE '%google_flights%'
+        WHERE route_id = r.id AND price > 0
       )
       WHERE s.price IS NOT NULL
       ORDER BY r.origin, r.destination
@@ -40,7 +40,7 @@ router.get('/top', (req, res) => {
     JOIN routes r ON r.id = s.route_id
     WHERE s.id IN (
       SELECT MAX(id) FROM price_snapshots
-      WHERE price > 0 AND flights_json LIKE '%google_flights%'
+      WHERE price > 0
       GROUP BY route_id
     )
     ORDER BY s.price ASC

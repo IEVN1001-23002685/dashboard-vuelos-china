@@ -7,17 +7,25 @@ function seedPriceSnapshots(): void {
 
   const routes = all('SELECT id, origin, destination FROM routes') as { id: number; origin: string; destination: string }[];
 
+  const DAYS = 30;
   const now = Date.now();
+  const stmt = 'INSERT INTO price_snapshots (route_id, price, currency, scraped_at) VALUES (?, ?, ?, ?)';
+
   for (const route of routes) {
-    const price = 500 + Math.floor(Math.random() * 500);
-    const daysAgo = Math.floor(Math.random() * 30);
-    const scrapedAt = new Date(now - daysAgo * 86400000).toISOString().split('T')[0];
-    run('INSERT INTO price_snapshots (route_id, price, currency, scraped_at) VALUES (?, ?, ?, ?)',
-      [route.id, price, 'MXN', scrapedAt]);
+    const basePrice = 8000 + Math.floor(Math.random() * 22000);
+    let currentPrice = basePrice;
+
+    for (let d = DAYS - 1; d >= 0; d--) {
+      const date = new Date(now - d * 86400000).toISOString().split('T')[0];
+      const drift = (Math.random() - 0.48) * 1200;
+      currentPrice = Math.round(Math.max(5000, Math.min(45000, currentPrice + drift)));
+      currentPrice = Math.round(currentPrice / 100) * 100;
+      run(stmt, [route.id, currentPrice, 'MXN', date]);
+    }
   }
 
   const snapshotCount = all('SELECT COUNT(*) as count FROM price_snapshots')[0].count as number;
-  console.log(`Seeded ${snapshotCount} mock price snapshots`);
+  console.log(`Seeded ${snapshotCount} mock price snapshots (${DAYS} per route)`);
 }
 
 export function seedDatabase(): void {
