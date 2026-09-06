@@ -3,7 +3,10 @@ dist/
 .env
 .env.local
 .env.*.local
-package-lock.json
+
+# SQLite WAL/SHM files
+data/*.db-shm
+data/*.db-wal
 
 # OS
 .DS_Store
