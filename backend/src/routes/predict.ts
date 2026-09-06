@@ -4,32 +4,6 @@ import { getPrediction } from '../services/predictor.js';
 
 const router = Router();
 
-router.get('/:routeId', (req, res) => {
-  const routeId = parseInt(req.params.routeId);
-  if (isNaN(routeId)) {
-    res.status(400).json({ error: 'Invalid routeId' });
-    return;
-  }
-
-  const days = parseInt(req.query.days as string) || 30;
-  const route = get('SELECT origin, destination FROM routes WHERE id = ?', [routeId]) as any;
-
-  if (!route) {
-    res.status(404).json({ error: 'Route not found' });
-    return;
-  }
-
-  const prediction = getPrediction(routeId, days);
-
-  res.json({
-    route_id: routeId,
-    origin: route.origin,
-    destination: route.destination,
-    days,
-    prediction,
-  });
-});
-
 router.get('/best-time/:origin', (req, res) => {
   const origin = req.params.origin.toUpperCase();
 
@@ -61,6 +35,32 @@ router.get('/best-time/:origin', (req, res) => {
     recommendation: cheapest.price <= minPrediction.yhat
       ? 'El precio actual es bueno, considera comprar ahora'
       : `Se espera mejor precio alrededor del ${minPrediction.ds}`,
+  });
+});
+
+router.get('/:routeId', (req, res) => {
+  const routeId = parseInt(req.params.routeId);
+  if (isNaN(routeId)) {
+    res.status(400).json({ error: 'Invalid routeId' });
+    return;
+  }
+
+  const days = parseInt(req.query.days as string) || 30;
+  const route = get('SELECT origin, destination FROM routes WHERE id = ?', [routeId]) as any;
+
+  if (!route) {
+    res.status(404).json({ error: 'Route not found' });
+    return;
+  }
+
+  const prediction = getPrediction(routeId, days);
+
+  res.json({
+    route_id: routeId,
+    origin: route.origin,
+    destination: route.destination,
+    days,
+    prediction,
   });
 });
 

@@ -9,5 +9,5 @@ export const config = {
   rapidApiKey: process.env.RAPIDAPI_KEY || '',
   serpApiKey: process.env.SERPAPI_KEY || '',
   cronSchedule: process.env.CRON_SCHEDULE || '0 8 * * *',
-  corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+  corsOrigin: process.env.CORS_ORIGIN || '*',
 };

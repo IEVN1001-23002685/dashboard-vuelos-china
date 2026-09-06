@@ -1,11 +1,10 @@
 {
   "build": {
-    "builder": "NIXPACKS",
-    "buildCommand": "npm install && npm run build -w backend && npm run build -w frontend"
+    "builder": "STATIC",
+    "buildCommand": "npm install && npm run build -w frontend"
   },
   "deploy": {
-    "startCommand": "npm run start -w backend",
-    "healthcheckPath": "/api/health",
-    "restartPolicyType": "ON_FAILURE"
+    "publishPath": "frontend/dist",
+    "healthcheckPath": "/"
   }
 }
