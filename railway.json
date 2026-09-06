@@ -1,7 +1,7 @@
 {
   "build": {
     "builder": "NIXPACKS",
-    "buildCommand": "npm install && npm run build -w frontend"
+    "buildCommand": "npm install && npm run build -w backend && npm run build -w frontend"
   },
   "deploy": {
     "startCommand": "npm run start -w backend",
