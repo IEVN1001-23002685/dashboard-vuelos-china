@@ -13,7 +13,7 @@ function seedPriceSnapshots(): void {
     const daysAgo = Math.floor(Math.random() * 30);
     const scrapedAt = new Date(now - daysAgo * 86400000).toISOString().split('T')[0];
     run('INSERT INTO price_snapshots (route_id, price, currency, scraped_at) VALUES (?, ?, ?, ?)',
-      [route.id, price, 'USD', scrapedAt]);
+      [route.id, price, 'MXN', scrapedAt]);
   }
 
   const snapshotCount = all('SELECT COUNT(*) as count FROM price_snapshots')[0].count as number;
