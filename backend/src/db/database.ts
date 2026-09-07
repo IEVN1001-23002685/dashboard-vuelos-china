@@ -1,9 +1,11 @@
 import initSqlJs from 'sql.js';
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
 import { config } from '../config.js';
 import { setDb } from './query.js';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const dbDir = path.dirname(config.dbPath);
 
 function ensureDir() {
@@ -26,7 +28,7 @@ export async function initDb() {
 
   db.run('PRAGMA foreign_keys = ON');
 
-  const schemaPath = path.join(import.meta.dirname, 'schema.sql');
+  const schemaPath = path.join(__dirname, 'schema.sql');
   const schema = fs.readFileSync(schemaPath, 'utf-8');
   db.run(schema);
 

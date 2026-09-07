@@ -1,7 +1,10 @@
 import { spawnSync } from 'child_process';
 import path from 'path';
 import fs from 'fs';
+import { fileURLToPath } from 'url';
 import { all } from '../db/query.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export interface PredictionPoint {
   ds: string
@@ -21,7 +24,7 @@ export function getPrediction(routeId: number, days: number = 30): PredictionPoi
   }
 
   const history = rows.map(r => ({ ds: r.scraped_at, y: r.price }));
-  const scriptPath = path.join(import.meta.dirname, '..', '..', 'predictor', 'predict.py');
+  const scriptPath = path.join(__dirname, '..', '..', 'predictor', 'predict.py');
 
   if (!fs.existsSync(scriptPath)) {
     return mockPrediction(rows, days);
