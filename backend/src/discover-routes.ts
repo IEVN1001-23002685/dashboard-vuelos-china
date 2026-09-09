@@ -37,11 +37,12 @@ async function searchFlights(origin: string, destination: string, date: string):
       data_source: 'html',
     });
 
-    if (!result || !result.flights || result.flights.length === 0) {
+    const r = result as any;
+    if (!r || !r.flights || r.flights.length === 0) {
       return 0;
     }
 
-    const prices = result.flights
+    const prices = r.flights
       .map((f: any) => parsePrice(f.price || '0'))
       .filter((p: number) => p > 0);
 
