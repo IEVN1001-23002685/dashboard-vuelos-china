@@ -6,7 +6,8 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc && cp -r src/db/schema.sql dist/db/",
     "start": "node dist/index.js",
-    "db:init": "tsx src/db/init.ts"
+    "db:init": "tsx src/db/init.ts",
+    "cleanup": "tsx src/cleanup-mock.ts"
   },
   "dependencies": {
     "cors": "^2.8.5",
