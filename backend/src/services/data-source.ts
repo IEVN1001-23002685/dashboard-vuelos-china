@@ -1,5 +1,5 @@
-import type { Flight } from '../types.js';
-import { config } from '../config.js';
+import type { Flight } from './types.js';
+import { config } from './config.js';
 
 export interface FlightSearchParams {
   origin: string
@@ -20,19 +20,6 @@ export interface FlightDataSource {
 }
 
 export async function getDataSource(): Promise<FlightDataSource> {
-  switch (config.dataSource) {
-    case 'google_flights': {
-      const { GoogleFlightsDataSource } = await import('./google-flights.js');
-      return new GoogleFlightsDataSource();
-    }
-    case 'serpapi': {
-      const { SerpApiDataSource } = await import('./serpapi.js');
-      return new SerpApiDataSource();
-    }
-    case 'sky_scrapper':
-    default: {
-      const { SkyScrapperDataSource } = await import('./sky-scrapper.js');
-      return new SkyScrapperDataSource();
-    }
-  }
+  const { GoogleFlightsDataSource } = await import('./google-flights.js');
+  return new GoogleFlightsDataSource();
 }

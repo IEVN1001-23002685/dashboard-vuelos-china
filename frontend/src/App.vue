@@ -48,8 +48,6 @@ onMounted(() => {
     </header>
 
     <RouteSelector
-      :mexico-airports="mexico"
-      :china-airports="china"
       :loading="airportsLoading"
       @select="onRouteSelect"
       @explore="explore"
@@ -64,7 +62,6 @@ onMounted(() => {
       />
       <TopRoutes
         :routes="topRoutes"
-        :loading="false"
         @load="loadTop"
         @select="onChartRoute"
       />

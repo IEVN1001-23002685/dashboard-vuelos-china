@@ -11,11 +11,6 @@ export function run(sql: string, params?: any[]): void {
   saveFn?.();
 }
 
-export function exec(sql: string): void {
-  db.exec(sql);
-  saveFn?.();
-}
-
 export function get(sql: string, params?: any[]): any {
   const stmt = db.prepare(sql);
   if (params) stmt.bind(params);

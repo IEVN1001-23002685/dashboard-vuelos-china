@@ -16,7 +16,7 @@ dashboard-vuelos-china/
 ### Frontend
 
 - **Framework:** Vue 3 (Composition API + `<script setup>`)
-- **Build:** Vite 5
+- **Build:** Vite 8
 - **Estilos:** Tailwind CSS v4
 - **Gráficas:** Chart.js + vue-chartjs
 - **HTTP Client:** Axios
@@ -30,20 +30,17 @@ dashboard-vuelos-china/
 - **Predictor:** Python Prophet (con fallback mock)
 - **Puerto:** 3001
 
-### Fuentes de datos
+### Fuente de datos
 
 | Fuente | Paquete | Estado |
 |---|---|---|
-| Google Flights | `google-flights-ts` | Configurable vía `.env` |
-| Sky Scrapper | RapidAPI | Configurable vía `.env` |
-| SerpAPI | Google Flights engine | Configurable vía `.env` |
-| Mock (fallback) | — | Disponible sin API key |
+| Google Flights | `google-flights-ts` | Activa (HTTP directo, sin API key) |
 
 ## Inicio rápido
 
 ### Requisitos
 
-- Node.js >= 18
+- Node.js >= 20
 - npm >= 7
 - Python 3.10+ (opcional, para predicciones con Prophet)
 
@@ -83,7 +80,6 @@ npm run dev:frontend
 | `npm run build:frontend` | Solo frontend |
 | `npm run start` | Ejecuta backend en producción |
 | `npm run preview` | Vista previa del frontend |
-| `npm run db:init` | Inicializa la base de datos |
 
 ## API Endpoints
 
@@ -100,13 +96,14 @@ npm run dev:frontend
 
 ## Base de datos
 
-**SQLite** con 3 tablas principales:
+**SQLite** con 4 tablas principales:
 
 - `airports` — 40 aeropuertos mexicanos + 27 chinos
 - `routes` — 1,080 rutas (40 × 27 combinaciones)
-- `price_snapshots` — Historial de precios por ruta
+- `price_snapshots` — Historial de precios por ruta (scraping real de Google Flights)
+- `scrape_config` — Top 20 rutas más baratas seleccionadas por discovery automático
 
-Al iniciar, se ejecuta `seedDatabase()` que crea la estructura y datos iniciales si la base no existe.
+Al iniciar, se ejecuta `seedDatabase()` que crea airports y routes. El scheduler ejecuta un discovery automático para encontrar las 20 rutas más baratas y configura el scraping diario.
 
 ## Despliegue
 
@@ -118,28 +115,23 @@ El proyecto incluye `railway.json` para despliegue automático:
 # Build: instala dependencias y compila frontend
 # Deploy: ejecuta el backend en puerto 3001
 # Health check: GET /api/health
+# Cron: scraping diario a las 3 AM UTC
 ```
 
 ### Variables de entorno (backend)
 
-Crear `backend/.env`:
-
-```env
-PORT=3001
-CORS_ORIGIN=http://localhost:5173
-DATA_SOURCE=google_flights
-
-# Opcionales (según fuente de datos elegida)
-GOOGLE_FLIGHTS_API_KEY=
-SKY_SCRAPPER_API_KEY=
-SERPAPI_KEY=
-```
+| Variable | Default | Descripción |
+|---|---|---|
+| `PORT` | `3001` | Puerto del backend |
+| `DATA_SOURCE` | `google_flights` | Fuente de datos |
+| `CRON_SCHEDULE` | `0 3 * * *` | Cron de scraping (3 AM UTC) |
+| `CORS_ORIGIN` | `*` | Origen permitido |
 
 ## Componentes Frontend
 
 | Componente | Descripción |
 |---|---|
-| `RouteSelector` | Selector de origen/destino + mes de búsqueda |
+| `RouteSelector` | Selector de mes + botón explorar |
 | `AirportGrid` | Grid interactivo de rutas con precios |
 | `TopRoutes` | Sidebar con las rutas más baratas |
 | `PriceChart` | Gráfica de histórico de precios |

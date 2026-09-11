@@ -35,5 +35,5 @@ export function usePredictions() {
     }
   }
 
-  return { history, prediction, bestTime, loading, loadHistory, loadPrediction, loadBestTime }
+  return { history, prediction, bestTime, loadHistory, loadPrediction, loadBestTime }
 }

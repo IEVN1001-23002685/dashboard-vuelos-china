@@ -2,7 +2,6 @@ import cron from 'node-cron';
 import { all, run } from '../db/query.js';
 import { config } from '../config.js';
 import { getDataSource } from './data-source.js';
-import { seedDatabase } from '../db/seed.js';
 import { discoverRoutes } from '../discover-routes.js';
 
 const DATES_AHEAD = [7, 14, 21, 28];
@@ -83,16 +82,6 @@ async function scrapeConfiguredRoutes(): Promise<void> {
 }
 
 export async function startScheduler(): Promise<void> {
-  seedDatabase();
-
-  const isGoogleFlights = config.dataSource === 'google_flights';
-  const hasApiKeys = !!(config.rapidApiKey || config.serpApiKey);
-
-  if (!isGoogleFlights && !hasApiKeys) {
-    console.log('Scheduler: deshabilitado (sin API keys y data source no es google_flights)');
-    return;
-  }
-
   console.log(`Scheduler: data source = ${config.dataSource}`);
 
   const discoveryDone = await discoverRoutes();

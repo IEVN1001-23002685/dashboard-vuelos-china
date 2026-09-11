@@ -23,26 +23,3 @@ export interface Flight {
   airline: string
   type: 'One way' | 'Round trip'
 }
-
-export interface PriceSnapshot {
-  id?: number
-  route_id: number
-  price: number
-  currency: string
-  flights_json: string
-  scraped_at: string
-}
-
-export interface Route {
-  id: number
-  origin: string
-  destination: string
-}
-
-export interface ExploreRow {
-  origin: string
-  destination: string
-  price: number | null
-  currency: string
-  scraped_at: string
-}

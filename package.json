@@ -17,8 +17,7 @@
     "build:backend": "npm run build -w backend",
     "build:frontend": "npm run build -w frontend",
     "start": "npm run start -w backend",
-    "preview": "npm run preview -w frontend",
-    "db:init": "npm run db:init -w backend"
+    "preview": "npm run preview -w frontend"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

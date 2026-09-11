@@ -26,5 +26,5 @@ export function useFlights() {
     }
   }
 
-  return { exploreResults, topRoutes, loading, explore, loadTop }
+  return { exploreResults, topRoutes, explore, loadTop }
 }

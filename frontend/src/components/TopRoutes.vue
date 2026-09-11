@@ -3,7 +3,6 @@ import type { TopRoute } from '../types'
 
 defineProps<{
   routes: TopRoute[]
-  loading: boolean
 }>()
 
 const emit = defineEmits<{

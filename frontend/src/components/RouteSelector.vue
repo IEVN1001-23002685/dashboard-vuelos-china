@@ -1,9 +1,5 @@
 <script setup lang="ts">
-import type { Airport } from '../types'
-
 defineProps<{
-  mexicoAirports: Airport[]
-  chinaAirports: Airport[]
   loading: boolean
 }>()
 
