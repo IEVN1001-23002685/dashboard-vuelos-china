@@ -1,5 +1,5 @@
-import type { Flight } from './types.js';
-import { config } from './config.js';
+import type { Flight } from '../types.js';
+import { config } from '../config.js';
 
 export interface FlightSearchParams {
   origin: string
