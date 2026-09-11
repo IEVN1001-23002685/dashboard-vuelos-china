@@ -54,11 +54,13 @@ async function scrapeConfiguredRoutes(): Promise<void> {
 
           if (result.best_flights.length > 0) {
             const cheapest = result.best_flights.sort((a, b) => a.price - b.price)[0];
-            run(
-              'INSERT INTO price_snapshots (route_id, price, currency, flights_json) VALUES (?, ?, ?, ?)',
-              [route.id, cheapest.price, cheapest.currency || 'MXN', JSON.stringify(result)]
-            );
-            scraped++;
+            if (cheapest && cheapest.price > 0) {
+              run(
+                'INSERT INTO price_snapshots (route_id, price, currency, flights_json) VALUES (?, ?, ?, ?)',
+                [route.id, cheapest.price, cheapest.currency || 'MXN', JSON.stringify(result)]
+              );
+              scraped++;
+            }
           }
 
           await new Promise(r => setTimeout(r, DELAY_MS));
