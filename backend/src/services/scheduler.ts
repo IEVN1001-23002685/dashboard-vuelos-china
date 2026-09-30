@@ -1,11 +1,14 @@
 import cron from 'node-cron';
 import { all, run } from '../db/query.js';
+import { seedScrapeConfigFromRoutes } from '../db/seed.js';
 import { config } from '../config.js';
 import { getDataSource } from './data-source.js';
 import { discoverRoutes } from '../discover-routes.js';
 
 const DATES_AHEAD = [7, 14, 21, 28];
-const DELAY_MS = 5000;
+// Pausa anti-bloqueo contra Google Flights. En modo mock no hay red: dormir 5s
+// por ruta × 4 fechas haria el arranque inutilizable.
+const DELAY_MS = config.dataSource === 'mock' ? 0 : 5000;
 
 let isRunning = false;
 
@@ -55,8 +58,8 @@ async function scrapeConfiguredRoutes(): Promise<void> {
             const cheapest = result.best_flights.sort((a, b) => a.price - b.price)[0];
             if (cheapest && cheapest.price > 0) {
               run(
-                'INSERT INTO price_snapshots (route_id, price, currency, flights_json) VALUES (?, ?, ?, ?)',
-                [route.id, cheapest.price, cheapest.currency || 'MXN', JSON.stringify(result)]
+                'INSERT INTO price_snapshots (route_id, price, currency, flights_json, flight_date) VALUES (?, ?, ?, ?, ?)',
+                [route.id, cheapest.price, cheapest.currency || 'MXN', JSON.stringify(result), date]
               );
               scraped++;
             }
@@ -82,7 +85,26 @@ async function scrapeConfiguredRoutes(): Promise<void> {
 }
 
 export async function startScheduler(): Promise<void> {
+  if (config.dataSource === 'mock') {
+    console.warn(
+      '[AVISO] DATA_SOURCE=mock: los precios y predicciones son ficticios y NO sirven ' +
+        'para decidir compras. Configura DATA_SOURCE=google_flights en produccion.'
+    );
+  }
   console.log(`Scheduler: data source = ${config.dataSource}`);
+
+  if (config.dataSource === 'mock') {
+    // discovery golpea google-flights-ts directamente, asi que saltarselo:
+    // en mock se scrapean las rutas sembradas con precios ficticios.
+    seedScrapeConfigFromRoutes();
+    await scrapeConfiguredRoutes();
+    cron.schedule(config.cronSchedule, () => {
+      console.log('Scheduler: cron disparado, iniciando scraping');
+      scrapeConfiguredRoutes();
+    });
+    console.log(`Scheduler: cron activo - ${config.cronSchedule}`);
+    return;
+  }
 
   const discoveryDone = await discoverRoutes();
 

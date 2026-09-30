@@ -5,11 +5,18 @@ from prophet import Prophet
 
 
 def predict(history: list[dict], days: int = 30) -> list[dict]:
-    if len(history) < 7:
-        return _mock_prediction(history, days)
+    # El backend envia {ds, y}; antes se asumia que solo venian esas dos claves y
+    # df.columns = [...] reventaba con cualquier campo extra.
+    rows = [h for h in (history or []) if h.get('ds') is not None]
+    days = max(1, min(90, int(days or 30)))
 
-    df = pd.DataFrame(history)
-    df.columns = ['ds', 'y']
+    if len(rows) < 7:
+        return _mock_prediction(rows, days)
+
+    df = pd.DataFrame(rows)
+    if 'y' not in df.columns:
+        df['y'] = [h.get('price') for h in rows]
+    df = df[['ds', 'y']].copy()
     df['ds'] = pd.to_datetime(df['ds'])
 
     model = Prophet(
@@ -33,10 +40,12 @@ def _mock_prediction(history: list[dict], days: int) -> list[dict]:
     import math
     from datetime import datetime, timedelta
 
-    last_price = history[-1]['price'] if history else 800
+    # history usa la clave 'y' (ver predict()); se acepta 'price' por tolerancia.
+    last = history[-1] if history else {}
+    last_price = last.get('y', last.get('price')) or 800
     last_date = (
-        datetime.fromisoformat(history[-1]['ds'])
-        if history and 'ds' in history[-1]
+        datetime.fromisoformat(str(last['ds']))
+        if last.get('ds')
         else datetime.now()
     )
 

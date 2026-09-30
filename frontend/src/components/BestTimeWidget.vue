@@ -5,6 +5,8 @@ defineProps<{
     cheapest_route?: { destination: string; current_price: number }
     predicted_best_day?: string
     predicted_best_price?: number
+    isMock?: boolean
+    mockReason?: string
   }
 }>()
 </script>
@@ -12,6 +14,14 @@ defineProps<{
 <template>
   <div class="bg-gray-900 rounded-lg p-4 md:p-6">
     <h2 class="text-lg font-semibold mb-4">Mejor momento para comprar</h2>
+    <div
+      v-if="bestTime.isMock"
+      class="mb-4 px-3 py-2 rounded-lg bg-amber-900/40 border border-amber-700 text-amber-200 text-sm"
+    >
+      <strong>Estimación aproximada.</strong>
+      <template v-if="bestTime.mockReason"> {{ bestTime.mockReason }}.</template>
+      La fecha recomendada no proviene de un modelo entrenado.
+    </div>
     <div v-if="bestTime.cheapest_route" class="space-y-3">
       <div class="flex justify-between items-center">
         <span class="text-gray-400">Ruta más barata</span>

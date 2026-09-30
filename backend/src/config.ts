@@ -6,10 +6,27 @@ dotenv.config();
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+const DATA_SOURCES = ['google_flights', 'mock'] as const;
+type DataSource = typeof DATA_SOURCES[number];
+
+function readPort(valor: string | undefined): number {
+  const n = parseInt(valor || '', 10);
+  return Number.isInteger(n) && n > 0 && n < 65536 ? n : 3001;
+}
+
+function readDataSource(valor: string | undefined): DataSource {
+  const v = (valor || '').trim().toLowerCase();
+  return (DATA_SOURCES as readonly string[]).includes(v) ? (v as DataSource) : 'google_flights';
+}
+
 export const config = {
-  port: parseInt(process.env.PORT || '3001'),
+  port: readPort(process.env.PORT),
   dbPath: process.env.DB_PATH || path.resolve(__dirname, '../../data/flights.db'),
-  dataSource: (process.env.DATA_SOURCE || 'google_flights') as 'google_flights',
+  dataSource: readDataSource(process.env.DATA_SOURCE),
   cronSchedule: process.env.CRON_SCHEDULE || '0 3 * * *',
-  corsOrigin: process.env.CORS_ORIGIN || '*',
-};
+  // Sin CORS_ORIGIN no se habilita CORS: el backend sirve el frontend, asi que
+  // el default '*' solo hacia falta para desarrollo y exponia la API a cualquier origen.
+  corsOrigin: process.env.CORS_ORIGIN?.trim() || null,
+} as const;
+
+export type { DataSource };

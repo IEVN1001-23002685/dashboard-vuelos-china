@@ -20,7 +20,7 @@ export function useFlights() {
   async function loadTop(limit = 20) {
     loading.value = true
     try {
-      topRoutes.value = await getTopRoutes(limit)
+      topRoutes.value = (await getTopRoutes(limit)).results
     } finally {
       loading.value = false
     }

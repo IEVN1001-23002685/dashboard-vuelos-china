@@ -12,7 +12,11 @@ import { ref, onMounted } from 'vue'
 
 const { mexico, china, loading: airportsLoading } = useAirports()
 const { exploreResults, topRoutes, explore, loadTop } = useFlights()
-const { history, prediction, bestTime, loadHistory, loadPrediction, loadBestTime } = usePredictions()
+const {
+  history, prediction, bestTime,
+  predictionIsMock, predictionMockReason,
+  loadHistory, loadPrediction, loadBestTime,
+} = usePredictions()
 
 const selectedOrigin = ref('')
 const selectedDest = ref('')
@@ -81,6 +85,8 @@ onMounted(() => {
         <PredictionChart
           v-if="selectedRouteId && prediction.length > 0"
           :prediction="prediction"
+          :is-mock="predictionIsMock"
+          :mock-reason="predictionMockReason"
         />
         <BestTimeWidget
           v-if="bestTime"

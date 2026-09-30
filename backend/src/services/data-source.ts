@@ -20,6 +20,10 @@ export interface FlightDataSource {
 }
 
 export async function getDataSource(): Promise<FlightDataSource> {
+  if (config.dataSource === 'mock') {
+    const { MockFlightsDataSource } = await import('./mock-flights.js');
+    return new MockFlightsDataSource();
+  }
   const { GoogleFlightsDataSource } = await import('./google-flights.js');
   return new GoogleFlightsDataSource();
 }

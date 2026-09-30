@@ -1,6 +1,7 @@
 import type { FlightDataSource, FlightSearchParams, FlightSearchResult } from './data-source.js';
 import { FlightData, Passengers, createFilter, getFlightsFromFilter } from 'google-flights-ts';
 import type { Flight } from '../types.js';
+import { parsePrice } from './price.js';
 
 export class GoogleFlightsDataSource implements FlightDataSource {
   name = 'google_flights';
@@ -41,11 +42,6 @@ export class GoogleFlightsDataSource implements FlightDataSource {
     return this.parseResponse(result);
   }
 
-  private parsePrice(priceStr: string): number {
-    const cleaned = priceStr.replace(/[^0-9]/g, '');
-    return parseInt(cleaned, 10) || 0;
-  }
-
   private parseDuration(durationStr: string): number {
     const hours = durationStr.match(/(\d+)\s*hr/);
     const minutes = durationStr.match(/(\d+)\s*min/);
@@ -54,7 +50,7 @@ export class GoogleFlightsDataSource implements FlightDataSource {
 
   private parseResponse(result: any): FlightSearchResult {
     const flights: Flight[] = (result.flights || []).map((f: any) => ({
-      price: this.parsePrice(f.price || '0'),
+      price: parsePrice(f.price),
       currency: 'MXN',
       flights: [{
         departure_airport: { code: '', name: f.name || '' },

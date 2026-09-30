@@ -12,6 +12,8 @@ ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, T
 
 const props = defineProps<{
   prediction: PredictionPoint[]
+  isMock?: boolean
+  mockReason?: string
 }>()
 
 const chartData = computed(() => ({
@@ -67,6 +69,15 @@ const chartOptions = {
 <template>
   <div class="bg-gray-900 rounded-lg p-4 md:p-6">
     <h2 class="text-lg font-semibold mb-4">Predicción de precios</h2>
+    <div
+      v-if="isMock"
+      class="mb-4 px-3 py-2 rounded-lg bg-amber-900/40 border border-amber-700 text-amber-200 text-sm"
+    >
+      <strong>Predicción aproximada.</strong>
+      No se calculó con Prophet
+      <template v-if="mockReason"> ({{ mockReason }})</template>.
+      No la tomes como una previsión fiable.
+    </div>
     <div class="h-64">
       <Line v-if="prediction.length > 0" :data="chartData" :options="chartOptions" />
       <div v-else class="flex items-center justify-center h-full text-gray-500">

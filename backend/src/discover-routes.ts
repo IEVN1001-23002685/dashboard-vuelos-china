@@ -1,5 +1,6 @@
 import { FlightData, Passengers, createFilter, getFlightsFromFilter } from 'google-flights-ts';
 import { all, run, get } from './db/query.js';
+import { parsePrice } from './services/price.js';
 
 const DELAY_MS = 5000;
 const TOP_N = 20;
@@ -8,11 +9,6 @@ const PRIORITY_AIRPORTS = ['MEX', 'GDL', 'MTY', 'CUN', 'TIJ', 'QRO', 'SJD', 'PVR
 
 function sleep(ms: number) {
   return new Promise(resolve => setTimeout(resolve, ms));
-}
-
-function parsePrice(priceStr: string): number {
-  const cleaned = priceStr.replace(/[^0-9]/g, '');
-  return parseInt(cleaned, 10) || 0;
 }
 
 async function searchFlights(origin: string, destination: string, date: string): Promise<number> {
@@ -43,7 +39,7 @@ async function searchFlights(origin: string, destination: string, date: string):
     }
 
     const prices = r.flights
-      .map((f: any) => parsePrice(f.price || '0'))
+      .map((f: any) => parsePrice(f.price))
       .filter((p: number) => p > 0);
 
     return prices.length > 0 ? Math.min(...prices) : 0;
@@ -93,8 +89,8 @@ export async function discoverRoutes(): Promise<boolean> {
         }
 
         run(
-          'INSERT INTO price_snapshots (route_id, price, currency, flights_json) VALUES (?, ?, ?, ?)',
-          [routeRow.id, price, 'MXN', JSON.stringify({ source: 'google_flights', discovery: true })]
+          'INSERT INTO price_snapshots (route_id, price, currency, flights_json, flight_date) VALUES (?, ?, ?, ?, ?)',
+          [routeRow.id, price, 'MXN', JSON.stringify({ source: 'google_flights', discovery: true }), targetDate]
         );
 
         results.push({ routeId: routeRow.id, origin: route.origin, destination: route.destination, price });

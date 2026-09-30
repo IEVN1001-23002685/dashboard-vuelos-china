@@ -19,6 +19,9 @@ CREATE TABLE IF NOT EXISTS price_snapshots (
   price INTEGER NOT NULL,
   currency TEXT DEFAULT 'MXN',
   flights_json TEXT,
+  -- Fecha de vuelo (YYYY-MM-DD). Antes no se guardaba y el scheduler la perdia:
+  -- sin ella no se puede filtrar por mes de salida.
+  flight_date TEXT,
   scraped_at TEXT DEFAULT (datetime('now'))
 );
 
@@ -33,3 +36,5 @@ CREATE TABLE IF NOT EXISTS scrape_config (
 
 CREATE INDEX IF NOT EXISTS idx_snapshots_route ON price_snapshots(route_id);
 CREATE INDEX IF NOT EXISTS idx_snapshots_date ON price_snapshots(scraped_at);
+-- El indice de flight_date lo crea database.ts DESPUES de la migracion: en una
+-- base vieja la columna aun no existe y este CREATE INDEX fallaria.

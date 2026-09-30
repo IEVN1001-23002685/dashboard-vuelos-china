@@ -8,6 +8,11 @@ dist/
 data/*.db
 data/*.db-shm
 data/*.db-wal
+data/*.db.tmp
+
+# Python (predictor)
+__pycache__/
+*.pyc
 
 # OS
 .DS_Store
