@@ -24,12 +24,15 @@ router.get('/explore', (req, res) => {
     const porDefecto = new Date().toISOString().slice(0, 7);
     const mesEfectivo = mes ?? porDefecto;
 
-    // Antes el parametro month se devolvia en la respuesta pero no se usaba en
-    // el SQL: el filtro no existia. Se filtra por el mes de SALIDA (flight_date),
-    // que es lo que el usuario quiere; las filas antiguas sin flight_date se
-    // falling back al mes del scrape.
+    // El filtro por mes va DENTRO del subconsulta, no despues.
+    //
+    // El subconsulta elige el ultimo snapshot de cada ruta. Si el filtro se
+    // aplicaba fuera, como antes, una ruta cuyo snapshot mas reciente fuera de
+    // octubre desaparecia por completo al pedir mayo, aunque tuviera precio de
+    // ese mes: se seleccionaba el de octubre y luego se descartaba por la fecha.
+    // Es decir, el filtro ocultaba en vez de acotar.
     const filtro = mes
-      ? `AND strftime('%Y-%m', COALESCE(s.flight_date, s.scraped_at)) = ?`
+      ? `AND strftime('%Y-%m', COALESCE(flight_date, scraped_at)) = ?`
       : '';
     const params = mes ? [mes] : [];
 
@@ -40,8 +43,9 @@ router.get('/explore', (req, res) => {
       LEFT JOIN price_snapshots s ON s.id = (
         SELECT MAX(id) FROM price_snapshots
         WHERE route_id = r.id AND price > 0
+        ${filtro}
       )
-      WHERE s.price IS NOT NULL ${filtro}
+      WHERE s.price IS NOT NULL
       ORDER BY r.origin, r.destination
     `, params) as { origin: string; destination: string; price: number; currency: string; fecha: string }[];
 
