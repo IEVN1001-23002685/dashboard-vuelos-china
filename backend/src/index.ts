@@ -6,6 +6,7 @@ import { config } from './config.js';
 import { initDb } from './db/database.js';
 import { seedDatabase } from './db/seed.js';
 import { startScheduler } from './services/scheduler.js';
+import { restoreIfMissing, startBackupSchedule } from './services/backup.js';
 import airportsRouter from './routes/airports.js';
 import flightsRouter from './routes/flights.js';
 import historyRouter from './routes/history.js';
@@ -14,6 +15,7 @@ import predictRouter from './routes/predict.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 async function main() {
+  await restoreIfMissing();
   await initDb();
   seedDatabase();
 
@@ -53,6 +55,7 @@ async function main() {
   // minutos y Railway da el despliegue por fallido si no responde /api/health.
   const server = app.listen(config.port, () => {
     console.log(`Backend running on http://localhost:${config.port}`);
+    startBackupSchedule();
   });
   server.on('error', (err: any) => {
     if (err?.code === 'EADDRINUSE') {

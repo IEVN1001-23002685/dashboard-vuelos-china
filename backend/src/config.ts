@@ -19,6 +19,11 @@ function readDataSource(valor: string | undefined): DataSource {
   return (DATA_SOURCES as readonly string[]).includes(v) ? (v as DataSource) : 'google_flights';
 }
 
+function readInt(valor: string | undefined, def: number): number {
+  const n = parseInt(valor || '', 10);
+  return Number.isInteger(n) && n > 0 ? n : def;
+}
+
 export const config = {
   port: readPort(process.env.PORT),
   dbPath: process.env.DB_PATH || path.resolve(__dirname, '../../data/flights.db'),
@@ -27,6 +32,13 @@ export const config = {
   // Sin CORS_ORIGIN no se habilita CORS: el backend sirve el frontend, asi que
   // el default '*' solo hacia falta para desarrollo y exponia la API a cualquier origen.
   corsOrigin: process.env.CORS_ORIGIN?.trim() || null,
+  backup: {
+    repo: process.env.BACKUP_REPO,
+    token: process.env.BACKUP_TOKEN,
+    path: process.env.BACKUP_PATH || 'backup/flights.db.gz',
+    branch: process.env.BACKUP_BRANCH || 'main',
+    intervalHours: readInt(process.env.BACKUP_INTERVAL_HOURS, 6),
+  },
 } as const;
 
 export type { DataSource };

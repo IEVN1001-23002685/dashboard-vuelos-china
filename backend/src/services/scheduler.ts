@@ -4,6 +4,7 @@ import { seedScrapeConfigFromRoutes } from '../db/seed.js';
 import { config } from '../config.js';
 import { getDataSource } from './data-source.js';
 import { discoverRoutes } from '../discover-routes.js';
+import { backupNow } from './backup.js';
 
 const DATES_AHEAD = [7, 14, 21, 28];
 // Pausa anti-bloqueo contra Google Flights. En modo mock no hay red: dormir 5s
@@ -98,9 +99,11 @@ export async function startScheduler(): Promise<void> {
     // en mock se scrapean las rutas sembradas con precios ficticios.
     seedScrapeConfigFromRoutes();
     await scrapeConfiguredRoutes();
-    cron.schedule(config.cronSchedule, () => {
+    await backupNow();
+    cron.schedule(config.cronSchedule, async () => {
       console.log('Scheduler: cron disparado, iniciando scraping');
-      scrapeConfiguredRoutes();
+      await scrapeConfiguredRoutes();
+      await backupNow();
     });
     console.log(`Scheduler: cron activo - ${config.cronSchedule}`);
     return;
@@ -110,14 +113,17 @@ export async function startScheduler(): Promise<void> {
 
   if (discoveryDone) {
     console.log('Scheduler: discovery completado, esperando próximo cron para scraping');
+    await backupNow();
   } else {
     console.log('Scheduler: scrape_config ya configurado, ejecutando scraping inicial');
     await scrapeConfiguredRoutes();
+    await backupNow();
   }
 
-  cron.schedule(config.cronSchedule, () => {
+  cron.schedule(config.cronSchedule, async () => {
     console.log('Scheduler: cron disparado, iniciando scraping');
-    scrapeConfiguredRoutes();
+    await scrapeConfiguredRoutes();
+    await backupNow();
   });
 
   console.log(`Scheduler: cron activo - ${config.cronSchedule}`);
