@@ -141,6 +141,24 @@ dashboard-vuelos-china/
 
 ---
 
+## Desarrollo con Docker
+
+El `docker-compose.yml` levanta el backend (Express + Prophet) y el frontend (Vue + Vite) con recarga en caliente:
+
+```bash
+cp .env.example .env   # DATA_SOURCE=mock evita scraping real en desarrollo
+docker compose up -d --build
+
+# Frontend: http://localhost:5173
+# API:      http://localhost:3000
+docker compose logs -f backend frontend
+docker compose down
+```
+
+La base SQLite (`data/flights.db`) y `node_modules` viven en volúmenes nombrados, por lo que sobreviven a `docker compose down`. La primera compilación instala Node y Prophet y puede tardar varios minutos.
+
+---
+
 ## Requisitos previos
 
 - Node.js ≥ 20
